@@ -1,0 +1,78 @@
+---
+title: "Homicide mortality across U.S. states, 2017–2024"
+author: "Yikai Zhang"
+---
+
+The average homicide rate across 45 jurisdictions peaked at 8.91 per 100,000 in 2021. By 2024 it had fallen to 7.01, close to the 2019 mean of 6.70. The two-year average for 2023–2024 still exceeded the pre-2020 baseline, in part because the rate was higher in 2023.
+
+## Data and comparisons
+
+How did age-adjusted homicide mortality change within states in 2020–2022 and 2023–2024 relative to 2017–2019?
+
+I used `cdcmurd` from the course package `finalproject` 0.0.3. I checked annual rates and counts against the [CDC National Center for Health Statistics](https://www.cdc.gov/nchs/state-stats/deaths/homicide.html) map data on December 15, 2026. The [CDC map records](https://www.cdc.gov/nchs/pressroom/sosmap/homicide_mortality/homicide_dfe.json) matched the course data by URL and year. The package contains 2005 and 2014–2024. I selected 2017–2024 and verified one row per year for each of the 50 states and D.C. using the state code in each URL.
+
+CDC reports age-adjusted homicide death rates per 100,000 people. I used the published `Death.Rate` throughout and the annual count (`Deaths`) for context. Age adjustment makes populations with different age distributions more comparable. Counts alone cannot reproduce these rates.
+
+```{r}
+library(finalproject)
+data(cdcmurd, package = "finalproject")
+a <- mortality_summary(cdcmurd)
+```
+
+Of 408 state-years, 15 had no reported rate. Three more had a zero rate despite positive death counts (Rhode Island in 2018 and New Hampshire in 2020 and 2021). The CDC table also shows zero for these entries. I treated them as missing because I could not verify a replacement. All 18 affected records had fewer than 20 deaths. Excluding jurisdictions with any missing year removes Maine, New Hampshire, North Dakota, Rhode Island, Vermont and Wyoming. This limits what the results say about smaller states.
+
+```{r}
+years <- split(a$missing$year, a$missing$state)
+coverage <- a$coverage[names(years), , drop=FALSE]
+knitr::kable(data.frame(
+  State=state.name[match(names(years), state.abb)],
+  Unavailable=vapply(years, function(y) paste(sort(y), collapse=", "), ""),
+  as.data.frame.matrix(coverage), check.names=FALSE), row.names=FALSE,
+  caption="Unusable years (including flagged zeros) and number of valid years in each period.")
+```
+
+## Annual trends and geography
+
+Each jurisdiction receives equal weight. The mean describes the average jurisdiction, not the national population. Counts sum deaths in the included jurisdictions. Rates are per 100,000 people.
+
+```{r}
+knitr::kable(a$annual, digits=2, row.names=FALSE,
+             col.names=c("Year","Jurisdictions","Deaths","Mean rate","Median rate"))
+```
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6
+#| fig-cap: "CDC annual rates and changes from the 2017–2019 mean, in deaths per 100,000. Dashed lines separate periods. Tiles approximate state locations."
+mortality_plot(a)
+```
+
+Rates rose above baseline in 44 of 45 jurisdictions in 2020–2022. In the next period, 40 of 45 saw a decline from 2020–2022, yet 33 remained above baseline. Mississippi had the largest increase in 2020–2022 (+7.80). D.C. had the largest increase in 2023–2024 (+9.43). Each change is the later period's mean annual rate minus the same jurisdiction's baseline mean.
+
+## Within-state differences
+
+I summarized these changes by their median and quartiles. I also regressed annual rates on period indicators and state fixed effects. The coefficient estimates the mean within-state difference for this balanced sample. The 95% intervals use state-clustered HC1 standard errors and a t reference distribution with one fewer degree of freedom than the number of jurisdictions.
+
+```{r}
+knitr::kable(a$estimates, digits=2, col.names=c("Period","N","Median","Q1","Q3","Estimate","Lower","Upper"))
+```
+
+The mean difference fell from +1.97 to +0.88 per 100,000. The median difference in the last period was only +0.57. The middle half of changes ranged from 0.00 to +1.12 in 2023–2024. A few large increases pulled the mean upward. The 95% interval for the mean difference (+0.30 to +1.45) lies above zero even though 11 jurisdictions had rates below baseline. The interval describes uncertainty in the average change, not the range of individual state changes.
+
+## Sensitivity to missing years
+
+Allowing at least two usable years in each period adds North Dakota. The corresponding model estimates change little, to +1.95 and +0.87. This check still excludes five states and cannot rule out bias from missing data.
+
+```{r}
+knitr::kable(mortality_summary(cdcmurd, relaxed=TRUE)$estimates, digits=2)
+```
+
+## Limits and next steps
+
+State effects account for stable geographic differences. Economic conditions, population composition and policies may change over time. The intervals do not account for shocks shared across states, and the final period spans only two years. These comparisons cannot identify a pandemic or policy effect or describe individual risk.
+
+A useful next step would be to request pooled, age-adjusted rates for each period from CDC WONDER. Pooling years may make estimates reportable in some of the six excluded states. Comparing those results with the complete sample would help assess whether excluding small states changed the geographic pattern.
+
+## AI use disclosure
+
+I used OpenAI Codex to help check the results, and polish this article.

@@ -1,0 +1,162 @@
+---
+title: "Firearm mortality across U.S. states, 2017–2024"
+author: "Yikai Zhang"
+---
+
+The average firearm death rate across the 50 states and D.C. rose from 13.51 per 100,000 in 2017–2019 to 15.85 in 2020–2022. It fell to 15.06 in 2023–2024. Did the same places also see increases in homicide mortality?
+
+## Data and comparisons
+
+How did age-adjusted firearm mortality change within states in 2020–2022 and 2023–2024 relative to 2017–2019?
+
+I used `cdcfiremort` from the course package `finalproject` 0.0.3. I checked annual rates and counts against the [CDC National Center for Health Statistics](https://www.cdc.gov/nchs/state-stats/deaths/firearms.html) map data on December 15, 2026. The [CDC map records](https://www.cdc.gov/nchs/pressroom/sosmap/firearm_mortality/firearm_mortality_dfe.json) matched the course data by URL and year. The package contains 2005 and 2014–2024. I selected 2017–2024 and verified one row per year for each of the 50 states and D.C. using the state code in each URL.
+
+CDC reports age-adjusted firearm death rates per 100,000 people. I used the published `Death.Rate` throughout and the annual count (`Deaths.`) for context. Age adjustment makes populations with different age distributions more comparable. Counts alone cannot reproduce these rates.
+
+```{r}
+library(finalproject)
+data(cdcfiremort, package = "finalproject")
+a <- mortality_summary(cdcfiremort)
+```
+
+All 408 state-years had a reported rate. Requiring at least two valid years per period instead of all eight years therefore gives the same sample. Firearm deaths include multiple intents. The homicide series includes multiple mechanisms, so the two categories overlap.
+
+## Annual trends and geography
+
+Each jurisdiction receives equal weight. The mean describes the average jurisdiction, not the national population. Counts sum deaths in the included jurisdictions. Rates are per 100,000 people.
+
+```{r}
+knitr::kable(a$annual, digits=2, row.names=FALSE,
+             col.names=c("Year","Jurisdictions","Deaths","Mean rate","Median rate"))
+```
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6
+#| fig-cap: "CDC annual rates and changes from the 2017–2019 mean, in deaths per 100,000. Dashed lines separate periods. Tiles approximate state locations."
+mortality_plot(a)
+```
+
+The average peaked at 16.52 in 2021. From 2020–2022 to 2023–2024, rates fell in 38 jurisdictions, but 45 of 51 still exceeded their own baseline in the final period. Mississippi had the largest increase in 2020–2022 (+7.83). D.C. had the largest increase in 2023–2024 (+9.12). Each change is the later period's mean annual rate minus the same jurisdiction's baseline mean.
+
+## Within-state differences
+
+The quartiles show how changes varied across jurisdictions. To estimate the average change, I fitted a linear model of annual rates with state fixed effects and indicators for the two later periods. The 95% intervals allow repeated years within a state to be correlated (state-clustered HC1 standard errors, 50 degrees of freedom).
+
+```{r}
+knitr::kable(a$estimates, digits=2, col.names=c("Period","N","Median","Q1","Q3","Estimate","Lower","Upper"))
+```
+
+The mean excess over baseline declined from 2.35 to 1.56 deaths per 100,000. In 2023–2024, even the first quartile of state changes was positive (+0.66). The 95% interval for the mean change in that period was +1.03 to +2.08. The remaining increase was widespread even after rates fell from their peak.
+
+## Did the two rates move together?
+
+The two analyses cover different populations. For a direct comparison, I matched records by state and year and kept the 45 jurisdictions with all eight years in both series. The two panels below keep states in the same order. Each line connects the two changes for one jurisdiction.
+
+```{r}
+#| fig-width: 9
+#| fig-height: 9
+#| fig-cap: "Within each row, circles show homicide and triangles show firearm mortality. Changes are deaths per 100,000 relative to 2017–2019."
+data(cdcmurd, package="finalproject")
+hom <- mortality_summary(cdcmurd)
+paired <- merge(hom$records, a$records, by=c("state","year"),
+                suffixes=c("_h","_f"))
+stopifnot(nrow(paired)==360, all(table(paired$state, paired$year)==1),
+          all(paired$period_h == paired$period_f))
+h <- hom$delta[sort(unique(paired$state)), , drop=FALSE]
+f <- a$delta[rownames(h), , drop=FALSE]
+stopifnot(identical(rownames(h), rownames(f)))
+ord <- order(h[,2])
+par(mfrow=c(1,2), mar=c(4,3,3,1), las=1)
+for (j in 1:2) {
+  x <- h[ord,j]
+  y <- f[ord,j]
+  rows <- seq_along(x)
+  plot(x, rows, type="n", xlim=c(-2,10), yaxt="n", bty="n",
+       main=colnames(h)[j], xlab="Change per 100,000", ylab="")
+  axis(2, at=rows, labels=names(x), tick=FALSE, cex.axis=.72)
+  abline(v=0, col="grey70", lty=2)
+  segments(x, rows, y, rows, col="grey60", lwd=1.5)
+  points(x, rows, pch=16, col="#126860", cex=.85)
+  points(y, rows, pch=17, col="#b74919", cex=.85)
+  legend("bottomright", c("Homicide","Firearm"), pch=c(16,17),
+         col=c("#126860","#b74919"), bty="n", cex=.8)
+}
+```
+
+The change in firearm mortality exceeded the change in homicide mortality in 33 of 45 jurisdictions in 2020–2022 and 41 of 45 in 2023–2024. The median gap widened from 0.43 to 0.80 deaths per 100,000. A larger change can also mean a smaller decline.
+
+The scatterplots show whether large changes in one rate coincided with large changes in the other. Each point represents one jurisdiction. Points above the diagonal have a larger change in firearm mortality.
+
+```{r}
+#| fig-width: 9
+#| fig-height: 4.6
+#| fig-cap: "Paired changes from 2017–2019, per 100,000. Source: CDC homicide and firearm mortality tables."
+par(mfrow=c(1,2), mar=c(4,4,2,1))
+for (j in 1:2) {
+  x <- h[,j]
+  y <- f[,j]
+  plot(x,y, xlim=c(-2,11), ylim=c(-2,11), type="n",
+       xlab="Change in homicide rate", ylab="Change in firearm rate",
+       main=colnames(h)[j], bty="l")
+  abline(h=0,v=0,col="grey80")
+  abline(0,1,lty=2)
+  points(x,y,pch=19,col="#126860AA")
+  text(x["DC"],y["DC"],"DC",pos=3,cex=.8)
+}
+```
+
+```{r}
+outside <- rownames(h) != "DC"
+knitr::kable(data.frame(Period=colnames(h),
+  Both_increased=colSums(h>0 & f>0),
+  Pearson_r=diag(cor(h,f)),
+  Without_DC=diag(cor(h[outside,],f[outside,]))), digits=2, row.names=FALSE)
+```
+
+Both rates rose above baseline in 43 of 45 jurisdictions in 2020–2022 and 33 in 2023–2024. Changes were strongly correlated in both periods. Removing D.C., the largest late-period change in both series, reduced the later correlation from 0.91 to 0.84. Shared deaths contribute to this association. These tables cannot determine how much of either change involved firearm homicide.
+
+## Look up a jurisdiction
+
+Expand the table to compare changes from baseline per 100,000 in the 45 matched jurisdictions. The gap is the firearm change minus the homicide change.
+
+<details>
+<summary>State comparisons for both periods</summary>
+
+<label for="state-filter">Filter by name or postal code</label>
+<input type="search" id="state-filter" placeholder="e.g. MA or Massachusetts">
+
+::: {#state-results}
+```{r}
+#| echo: false
+codes <- rownames(h)
+places <- c(setNames(state.name, state.abb), DC="District of Columbia")
+lookup <- do.call(rbind, lapply(1:2, function(j)
+  data.frame(State=paste(places[codes], codes), Period=colnames(h)[j],
+             Homicide=h[,j], Firearm=f[,j], Gap=f[,j]-h[,j])))
+knitr::kable(lookup[order(lookup$State,lookup$Period),], digits=2,
+             row.names=FALSE)
+```
+:::
+
+<script>
+document.getElementById("state-filter").addEventListener("input", function() {
+  const q = this.value.trim().toLowerCase()
+  document.querySelectorAll("#state-results tbody tr").forEach(row => {
+    const state = row.cells[0].textContent.trim().toLowerCase()
+    row.hidden = q.length === 2 ? !state.endsWith(" " + q) : !state.includes(q)
+  })
+})
+</script>
+
+</details>
+
+## Limits and next steps
+
+The two rates count some of the same deaths. Their difference cannot be interpreted as a suicide rate because homicides can also involve other mechanisms. A follow-up analysis could use CDC WONDER to separate firearm homicides, firearm suicides and other firearm deaths, then compare each component with the same baseline.
+
+State fixed effects account for stable differences, but economic conditions, demographics and policies can change. Shared shocks across states could make these intervals too narrow. The last period covers only two years, so the decline may not persist. The data cannot establish a policy or pandemic effect or an individual's risk.
+
+## AI use disclosure
+
+I used OpenAI Codex to help check the results, create the interactive table, and polish this article.

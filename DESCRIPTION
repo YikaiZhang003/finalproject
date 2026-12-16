@@ -6,6 +6,7 @@ Authors@R: person("Yikai", "Zhang", role = c("aut", "cre"), email =
 Description: Coursework for BST260. Uses public health datasets.
         Includes data analysis and visualization.
 Depends: R (>= 4.5.0)
+Imports: sandwich
 Suggests: knitr, testthat, rmarkdown, pkgdown, quarto
 License: Artistic-2.0
 VignetteBuilder: quarto

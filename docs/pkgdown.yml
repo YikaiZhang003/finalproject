@@ -1,11 +1,13 @@
-pandoc: 3.8.3
+pandoc: '3.10'
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  firearms: firearms.html
+  homicide: homicide.html
   instructions: instructions.html
   proposal: proposal.html
   stubs: stubs.html
-last_built: 2026-11-22T03:50Z
+last_built: 2026-12-16T21:31Z
 urls:
   reference: https://YikaiZhang003.github.io/finalproject/reference
   article: https://YikaiZhang003.github.io/finalproject/articles

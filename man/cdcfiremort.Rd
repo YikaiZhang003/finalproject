@@ -14,7 +14,7 @@ data(cdcfiremort)
 data from CDC on rates of mortality by firearm by state by year
 }
 \note{
-This data frame describes murder rates over time in the 50 states and D.C.
+Annual firearm mortality data for the 50 states and Washington, D.C., for 2005 and 2014--2024. Death.Rate is the age-adjusted rate per 100,000.
 The dataset is available at \url{https://www.cdc.gov/nchs/state-stats/deaths/firearms.html}
 }
 \keyword{datasets}
