@@ -1,9 +1,14 @@
 ---
 title: "Homicide mortality across U.S. states, 2017–2024"
 author: "Yikai Zhang"
+format:
+  html:
+    code-fold: true
 ---
 
-The average homicide rate across 45 jurisdictions peaked at 8.91 per 100,000 in 2021. By 2024 it had fallen to 7.01, close to the 2019 mean of 6.70. The two-year average for 2023–2024 still exceeded the pre-2020 baseline, in part because the rate was higher in 2023.
+## Abstract
+
+A decline after a peak can leave many states above their earlier homicide rates. To see how widespread the decline was, I compared CDC age-adjusted rates within 45 jurisdictions with complete data from 2017 through 2024. The mean rate peaked at 8.91 deaths per 100,000 in 2021 and fell to 7.01 in 2024. Although 40 jurisdictions saw rates fall from 2020–2022 to 2023–2024, 33 still exceeded their 2017–2019 average. Allowing one additional state with incomplete records changed the estimated increase from 0.88 to 0.87 deaths per 100,000.
 
 ## Data and comparisons
 

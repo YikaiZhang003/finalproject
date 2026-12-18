@@ -71,21 +71,24 @@
 
 
 
-    <p>The average homicide rate across 45 jurisdictions peaked at 8.91 per 100,000 in 2021. By 2024 it had fallen to 7.01, close to the 2019 mean of 6.70. The two-year average for 2023–2024 still exceeded the pre-2020 baseline, in part because the rate was higher in 2023.</p>
-<section class="level2"><h2 id="data-and-comparisons">Data and comparisons<a class="anchor" aria-label="anchor" href="#data-and-comparisons"></a>
+    <section class="level2"><h2 id="abstract">Abstract<a class="anchor" aria-label="anchor" href="#abstract"></a>
+</h2>
+<p>A decline after a peak can leave many states above their earlier homicide rates. To see how widespread the decline was, I compared CDC age-adjusted rates within 45 jurisdictions with complete data from 2017 through 2024. The mean rate peaked at 8.91 deaths per 100,000 in 2021 and fell to 7.01 in 2024. Although 40 jurisdictions saw rates fall from 2020–2022 to 2023–2024, 33 still exceeded their 2017–2019 average. Allowing one additional state with incomplete records changed the estimated increase from 0.88 to 0.87 deaths per 100,000.</p>
+</section><section class="level2"><h2 id="data-and-comparisons">Data and comparisons<a class="anchor" aria-label="anchor" href="#data-and-comparisons"></a>
 </h2>
 <p>How did age-adjusted homicide mortality change within states in 2020–2022 and 2023–2024 relative to 2017–2019?</p>
 <p>I used <code>cdcmurd</code> from the course package <code>finalproject</code> 0.0.3. I checked annual rates and counts against the <a href="https://www.cdc.gov/nchs/state-stats/deaths/homicide.html" class="external-link">CDC National Center for Health Statistics</a> map data on December 15, 2026. The <a href="https://www.cdc.gov/nchs/pressroom/sosmap/homicide_mortality/homicide_dfe.json" class="external-link">CDC map records</a> matched the course data by URL and year. The package contains 2005 and 2014–2024. I selected 2017–2024 and verified one row per year for each of the 50 states and D.C. using the state code in each URL.</p>
 <p>CDC reports age-adjusted homicide death rates per 100,000 people. I used the published <code>Death.Rate</code> throughout and the annual count (<code>Deaths</code>) for context. Age adjustment makes populations with different age distributions more comparable. Counts alone cannot reproduce these rates.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/YikaiZhang003/finalproject" class="external-link">finalproject</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">cdcmurd</span>, package <span class="op">=</span> <span class="st">"finalproject"</span><span class="op">)</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mortality_summary.html">mortality_summary</a></span><span class="op">(</span><span class="va">cdcmurd</span><span class="op">)</span></span></code></pre></div>
+</details>
 </div>
 <p>Of 408 state-years, 15 had no reported rate. Three more had a zero rate despite positive death counts (Rhode Island in 2018 and New Hampshire in 2020 and 2021). The CDC table also shows zero for these entries. I treated them as missing because I could not verify a replacement. All 18 affected records had fewer than 20 deaths. Excluding jurisdictions with any missing year removes Maine, New Hampshire, North Dakota, Rhode Island, Vermont and Wyoming. This limits what the results say about smaller states.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">years</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">missing</span><span class="op">$</span><span class="va">year</span>, <span class="va">a</span><span class="op">$</span><span class="va">missing</span><span class="op">$</span><span class="va">state</span><span class="op">)</span></span>
 <span><span class="va">coverage</span> <span class="op">&lt;-</span> <span class="va">a</span><span class="op">$</span><span class="va">coverage</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">years</span><span class="op">)</span>, , drop<span class="op">=</span><span class="cn">FALSE</span><span class="op">]</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -93,7 +96,7 @@
 <span>  Unavailable<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">years</span>, <span class="kw">function</span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>, collapse<span class="op">=</span><span class="st">", "</span><span class="op">)</span>, <span class="st">""</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame.matrix</a></span><span class="op">(</span><span class="va">coverage</span><span class="op">)</span>, check.names<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span>, row.names<span class="op">=</span><span class="cn">FALSE</span>,</span>
 <span>  caption<span class="op">=</span><span class="st">"Unusable years (including flagged zeros) and number of valid years in each period."</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
+</details><div class="cell-output-display">
 <table class="table caption-top">
 <caption>Unusable years (including flagged zeros) and number of valid years in each period.</caption>
 <colgroup>
@@ -161,10 +164,10 @@
 </h2>
 <p>Each jurisdiction receives equal weight. The mean describes the average jurisdiction, not the national population. Counts sum deaths in the included jurisdictions. Rates are per 100,000 people.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">annual</span>, digits<span class="op">=</span><span class="fl">2</span>, row.names<span class="op">=</span><span class="cn">FALSE</span>,</span>
 <span>             col.names<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Year"</span>,<span class="st">"Jurisdictions"</span>,<span class="st">"Deaths"</span>,<span class="st">"Mean rate"</span>,<span class="st">"Median rate"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
+</details><div class="cell-output-display">
 <table class="table caption-top">
 <thead><tr class="header">
 <th style="text-align: right;">Year</th>
@@ -235,9 +238,9 @@
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mortality_summary.html">mortality_plot</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
+</details><div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure><p><img src="homicide_files/figure-html/unnamed-chunk-4-1.png" width="864"></p>
 <figcaption>CDC annual rates and changes from the 2017–2019 mean, in deaths per 100,000. Dashed lines separate periods. Tiles approximate state locations.</figcaption></figure>
@@ -249,9 +252,9 @@
 </h2>
 <p>I summarized these changes by their median and quartiles. I also regressed annual rates on period indicators and state fixed effects. The coefficient estimates the mean within-state difference for this balanced sample. The 95% intervals use state-clustered HC1 standard errors and a t reference distribution with one fewer degree of freedom than the number of jurisdictions.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">estimates</span>, digits<span class="op">=</span><span class="fl">2</span>, col.names<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Period"</span>,<span class="st">"N"</span>,<span class="st">"Median"</span>,<span class="st">"Q1"</span>,<span class="st">"Q3"</span>,<span class="st">"Estimate"</span>,<span class="st">"Lower"</span>,<span class="st">"Upper"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
+</details><div class="cell-output-display">
 <table class="table caption-top">
 <thead><tr class="header">
 <th style="text-align: left;">Period</th>
@@ -293,9 +296,9 @@
 </h2>
 <p>Allowing at least two usable years in each period adds North Dakota. The corresponding model estimates change little, to +1.95 and +0.87. This check still excludes five states and cannot rule out bias from missing data.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="../reference/mortality_summary.html">mortality_summary</a></span><span class="op">(</span><span class="va">cdcmurd</span>, relaxed<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">estimates</span>, digits<span class="op">=</span><span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
+</details><div class="cell-output-display">
 <table class="table caption-top">
 <thead><tr class="header">
 <th style="text-align: left;">period</th>

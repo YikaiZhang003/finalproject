@@ -71,27 +71,30 @@
 
 
 
-    <p>The average firearm death rate across the 50 states and D.C. rose from 13.51 per 100,000 in 2017–2019 to 15.85 in 2020–2022. It fell to 15.06 in 2023–2024. Did the same places also see increases in homicide mortality?</p>
-<section class="level2"><h2 id="data-and-comparisons">Data and comparisons<a class="anchor" aria-label="anchor" href="#data-and-comparisons"></a>
+    <section class="level2"><h2 id="abstract">Abstract<a class="anchor" aria-label="anchor" href="#abstract"></a>
+</h2>
+<p>Firearm deaths include suicides as well as homicides, so a decline in homicide mortality may tell only part of the story. I compared CDC age-adjusted firearm death rates within all 50 states and D.C. The mean rose from 13.51 per 100,000 in 2017–2019 to 15.85 in 2020–2022, then fell to 15.06 in 2023–2024. Among the 45 jurisdictions with complete data for both outcomes, changes from baseline in the final period were strongly correlated (r = 0.91). In 41 of those jurisdictions, the change in firearm mortality exceeded the change in homicide mortality.</p>
+</section><section class="level2"><h2 id="data-and-comparisons">Data and comparisons<a class="anchor" aria-label="anchor" href="#data-and-comparisons"></a>
 </h2>
 <p>How did age-adjusted firearm mortality change within states in 2020–2022 and 2023–2024 relative to 2017–2019?</p>
 <p>I used <code>cdcfiremort</code> from the course package <code>finalproject</code> 0.0.3. I checked annual rates and counts against the <a href="https://www.cdc.gov/nchs/state-stats/deaths/firearms.html" class="external-link">CDC National Center for Health Statistics</a> map data on December 15, 2026. The <a href="https://www.cdc.gov/nchs/pressroom/sosmap/firearm_mortality/firearm_mortality_dfe.json" class="external-link">CDC map records</a> matched the course data by URL and year. The package contains 2005 and 2014–2024. I selected 2017–2024 and verified one row per year for each of the 50 states and D.C. using the state code in each URL.</p>
 <p>CDC reports age-adjusted firearm death rates per 100,000 people. I used the published <code>Death.Rate</code> throughout and the annual count (<code>Deaths.</code>) for context. Age adjustment makes populations with different age distributions more comparable. Counts alone cannot reproduce these rates.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/YikaiZhang003/finalproject" class="external-link">finalproject</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">cdcfiremort</span>, package <span class="op">=</span> <span class="st">"finalproject"</span><span class="op">)</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mortality_summary.html">mortality_summary</a></span><span class="op">(</span><span class="va">cdcfiremort</span><span class="op">)</span></span></code></pre></div>
+</details>
 </div>
 <p>All 408 state-years had a reported rate. Requiring at least two valid years per period instead of all eight years therefore gives the same sample. Firearm deaths include multiple intents. The homicide series includes multiple mechanisms, so the two categories overlap.</p>
 </section><section class="level2"><h2 id="annual-trends-and-geography">Annual trends and geography<a class="anchor" aria-label="anchor" href="#annual-trends-and-geography"></a>
 </h2>
 <p>Each jurisdiction receives equal weight. The mean describes the average jurisdiction, not the national population. Counts sum deaths in the included jurisdictions. Rates are per 100,000 people.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">annual</span>, digits<span class="op">=</span><span class="fl">2</span>, row.names<span class="op">=</span><span class="cn">FALSE</span>,</span>
 <span>             col.names<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Year"</span>,<span class="st">"Jurisdictions"</span>,<span class="st">"Deaths"</span>,<span class="st">"Mean rate"</span>,<span class="st">"Median rate"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
+</details><div class="cell-output-display">
 <table class="table caption-top">
 <thead><tr class="header">
 <th style="text-align: right;">Year</th>
@@ -162,9 +165,9 @@
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mortality_summary.html">mortality_plot</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
+</details><div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure><p><img src="firearms_files/figure-html/unnamed-chunk-3-1.png" width="864"></p>
 <figcaption>CDC annual rates and changes from the 2017–2019 mean, in deaths per 100,000. Dashed lines separate periods. Tiles approximate state locations.</figcaption></figure>
@@ -176,9 +179,9 @@
 </h2>
 <p>The quartiles show how changes varied across jurisdictions. To estimate the average change, I fitted a linear model of annual rates with state fixed effects and indicators for the two later periods. The 95% intervals allow repeated years within a state to be correlated (state-clustered HC1 standard errors, 50 degrees of freedom).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">estimates</span>, digits<span class="op">=</span><span class="fl">2</span>, col.names<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Period"</span>,<span class="st">"N"</span>,<span class="st">"Median"</span>,<span class="st">"Q1"</span>,<span class="st">"Q3"</span>,<span class="st">"Estimate"</span>,<span class="st">"Lower"</span>,<span class="st">"Upper"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
+</details><div class="cell-output-display">
 <table class="table caption-top">
 <thead><tr class="header">
 <th style="text-align: left;">Period</th>
@@ -220,7 +223,7 @@
 </h2>
 <p>The two analyses cover different populations. For a direct comparison, I matched records by state and year and kept the 45 jurisdictions with all eight years in both series. The two panels below keep states in the same order. Each line connects the two changes for one jurisdiction.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">cdcmurd</span>, package<span class="op">=</span><span class="st">"finalproject"</span><span class="op">)</span></span>
 <span><span class="va">hom</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mortality_summary.html">mortality_summary</a></span><span class="op">(</span><span class="va">cdcmurd</span><span class="op">)</span></span>
 <span><span class="va">paired</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">hom</span><span class="op">$</span><span class="va">records</span>, <span class="va">a</span><span class="op">$</span><span class="va">records</span>, by<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"state"</span>,<span class="st">"year"</span><span class="op">)</span>,</span>
@@ -246,7 +249,7 @@
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"bottomright"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Homicide"</span>,<span class="st">"Firearm"</span><span class="op">)</span>, pch<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">16</span>,<span class="fl">17</span><span class="op">)</span>,</span>
 <span>         col<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#126860"</span>,<span class="st">"#b74919"</span><span class="op">)</span>, bty<span class="op">=</span><span class="st">"n"</span>, cex<span class="op">=</span><span class="fl">.8</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<div class="cell-output-display">
+</details><div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure><p><img src="firearms_files/figure-html/unnamed-chunk-5-1.png" width="864"></p>
 <figcaption>Within each row, circles show homicide and triangles show firearm mortality. Changes are deaths per 100,000 relative to 2017–2019.</figcaption></figure>
@@ -256,7 +259,7 @@
 <p>The change in firearm mortality exceeded the change in homicide mortality in 33 of 45 jurisdictions in 2020–2022 and 41 of 45 in 2023–2024. The median gap widened from 0.43 to 0.80 deaths per 100,000. A larger change can also mean a smaller decline.</p>
 <p>The scatterplots show whether large changes in one rate coincided with large changes in the other. Each point represents one jurisdiction. Points above the diagonal have a larger change in firearm mortality.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">2</span><span class="op">)</span>, mar<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>,<span class="fl">4</span>,<span class="fl">2</span>,<span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">j</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">h</span><span class="op">[</span>,<span class="va">j</span><span class="op">]</span></span>
@@ -269,7 +272,7 @@
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">x</span>,<span class="va">y</span>,pch<span class="op">=</span><span class="fl">19</span>,col<span class="op">=</span><span class="st">"#126860AA"</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="st">"DC"</span><span class="op">]</span>,<span class="va">y</span><span class="op">[</span><span class="st">"DC"</span><span class="op">]</span>,<span class="st">"DC"</span>,pos<span class="op">=</span><span class="fl">3</span>,cex<span class="op">=</span><span class="fl">.8</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<div class="cell-output-display">
+</details><div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure><p><img src="firearms_files/figure-html/unnamed-chunk-6-1.png" width="864"></p>
 <figcaption>Paired changes from 2017–2019, per 100,000. Source: CDC homicide and firearm mortality tables.</figcaption></figure>
@@ -277,13 +280,13 @@
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">outside</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">h</span><span class="op">)</span> <span class="op">!=</span> <span class="st">"DC"</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>Period<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">h</span><span class="op">)</span>,</span>
 <span>  Both_increased<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">h</span><span class="op">&gt;</span><span class="fl">0</span> <span class="op">&amp;</span> <span class="va">f</span><span class="op">&gt;</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  Pearson_r<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">h</span>,<span class="va">f</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  Without_DC<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">h</span><span class="op">[</span><span class="va">outside</span>,<span class="op">]</span>,<span class="va">f</span><span class="op">[</span><span class="va">outside</span>,<span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, digits<span class="op">=</span><span class="fl">2</span>, row.names<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
+</details><div class="cell-output-display">
 <table class="table caption-top">
 <thead><tr class="header">
 <th style="text-align: left;">Period</th>

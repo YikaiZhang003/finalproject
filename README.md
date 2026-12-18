@@ -6,6 +6,10 @@ How far did mortality rates fall after the 2020–2022 increase? And did homicid
 
 Both rates peaked in 2021 when averaged across the jurisdictions in each analysis. By 2023–2024, both averages had fallen but remained above their 2017–2019 levels. Among the 45 jurisdictions with complete records for both outcomes, the increase from baseline was larger for firearm mortality in 41.
 
+![Both rates peaked in 2021, at 16.91 firearm deaths and 8.91 homicide deaths per 100,000, then declined through 2024.](man/figures/state-trends.png)
+
+*The chart gives equal weight to the same 45 jurisdictions in both series. The separate firearm analysis includes all 50 states and D.C. Source: CDC National Center for Health Statistics.*
+
 ### Explore the results
 
 1. [Homicide mortality](https://YikaiZhang003.github.io/finalproject/articles/homicide.html) examines where rates rose and how missing records in six states affect the comparison.

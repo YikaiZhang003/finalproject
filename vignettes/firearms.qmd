@@ -1,9 +1,14 @@
 ---
 title: "Firearm mortality across U.S. states, 2017–2024"
 author: "Yikai Zhang"
+format:
+  html:
+    code-fold: true
 ---
 
-The average firearm death rate across the 50 states and D.C. rose from 13.51 per 100,000 in 2017–2019 to 15.85 in 2020–2022. It fell to 15.06 in 2023–2024. Did the same places also see increases in homicide mortality?
+## Abstract
+
+Firearm deaths include suicides as well as homicides, so a decline in homicide mortality may tell only part of the story. I compared CDC age-adjusted firearm death rates within all 50 states and D.C. The mean rose from 13.51 per 100,000 in 2017–2019 to 15.85 in 2020–2022, then fell to 15.06 in 2023–2024. Among the 45 jurisdictions with complete data for both outcomes, changes from baseline in the final period were strongly correlated (r = 0.91). In 41 of those jurisdictions, the change in firearm mortality exceeded the change in homicide mortality.
 
 ## Data and comparisons
 
